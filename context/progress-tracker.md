@@ -4,11 +4,11 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Phase
 
-- Editor foundation
+- Authentication route follow-up
 
 ## Current Goal
 
-- Build the reusable editor navbar, project sidebar, and dialog layout pattern.
+- Complete signed-in logout verification and continue the remaining editor feature units.
 
 ## Completed
 
@@ -18,23 +18,33 @@ Update this file whenever the current phase, active feature, or implementation s
 - Added the editor navbar with a state-aware sidebar toggle and empty center/right sections.
 - Added the floating, animated projects sidebar with My Projects and Shared empty states and a New Project action.
 - Added a token-styled editor dialog layout pattern supporting title, description, content, and footer actions.
-- Mounted the editor navbar and project sidebar through a shared interactive shell in the root layout.
+- Mounted the editor navbar and project sidebar through a shared interactive shell in the editor layout.
+- Installed `@clerk/ui` and wrapped the root layout in `ClerkProvider` with Clerk's dark theme and app CSS-variable appearance tokens.
+- Added minimal responsive sign-in and sign-up pages using Clerk's prebuilt components and an app-level two-panel presentation.
+- Updated the auth layout to fill the viewport in equal-width panels, give the information panel a distinct surface, and apply the Geist font tokens to Clerk's forms.
+- Added root `proxy.ts` protection with the Clerk sign-in/sign-up URL environment variables as public routes; all other matched routes require authentication.
+- Let `/` reach its session-aware page redirect and set the configured local sign-in URL as the proxy's unauthenticated redirect target for protected routes.
+- Redirected `/` to `/editor` for signed-in users and `/sign-in` otherwise.
+- Added the editor route and placed Clerk's default `UserButton` in the editor navbar.
 
 ## In Progress
 
-- None.
+- End-to-end logout verification is pending because the browser access host is unavailable; local route checks pass.
 
 ## Next Up
 
-- Complete the remaining editor feature units.
+- Continue the remaining editor feature units.
 
 ## Open Questions
 
-- None.
+- Does logout from a signed-in browser return to `/sign-in` and reject a subsequent `/editor` visit? The reported `200` log alone does not establish a failure.
 
 ## Architecture Decisions
 
 - shadcn theme tokens and root styles use the existing dark visual theme.
+- Clerk owns the sign-in, sign-up, profile, and logout flows; application code only configures appearance and route integration.
+- The editor shell is scoped to `/editor` so authentication screens remain form-focused.
+- The home page owns signed-in and signed-out landing redirects; other protected paths redirect signed-out users to the configured local sign-in route.
 
 ## Session Notes
 
@@ -43,3 +53,6 @@ Update this file whenever the current phase, active feature, or implementation s
 - Generated `components/ui/*` files were left unchanged after installation.
 - Editor dialog styling reuses the existing shadcn `popover`, `border`, and `muted` theme tokens; generated UI primitives remain unchanged.
 - `npx tsc --noEmit` passed. `npm run lint` reported no errors; it emitted four existing unused-variable warnings from `.github/modernize/.runtime/agent-hooks/guardModernizeDelegation.mjs`.
+- `npx tsc --noEmit` passed after the Clerk auth changes.
+- `npm run build` could not complete in this environment: the sandboxed run could not fetch Google Fonts; the network-enabled retry passed font loading but Turbopack panicked while spawning/binding its CSS worker and left the build process active. A webpack retry reported the existing build process was still active.
+- The reported Clerk `invalidateCacheAction()` request is an internal cache-cookie invalidation action with a successful `200` response, not evidence of a logout failure. The route redirect issue discovered during verification was fixed; logout UI behavior remains unverified without a browser session.
