@@ -1,6 +1,7 @@
 "use client"
 
 import { Pencil, Plus, Trash2, X } from "lucide-react"
+import Link from "next/link"
 
 import { useProjectDialogsContext } from "@/components/editor/project-dialogs-provider"
 import { Button } from "@/components/ui/button"
@@ -9,6 +10,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 interface ProjectSidebarProps {
   isOpen: boolean
   onClose: () => void
+  workspaceMode?: boolean
+  currentRoomId?: string
 }
 
 function EmptyProjectsState() {
@@ -19,29 +22,37 @@ function EmptyProjectsState() {
   )
 }
 
-export function ProjectSidebar({ isOpen, onClose }: ProjectSidebarProps) {
+export function ProjectSidebar({ isOpen, onClose, workspaceMode = false, currentRoomId }: ProjectSidebarProps) {
   const { projects, openCreateDialog, openRenameDialog, openDeleteDialog } = useProjectDialogsContext()
   const ownedProjects = projects.filter((project) => project.access === "owned")
   const sharedProjects = projects.filter((project) => project.access === "shared")
 
   return (
     <>
-      <button
-        type="button"
-        aria-label="Close projects sidebar"
-        tabIndex={isOpen ? 0 : -1}
-        className={`fixed inset-x-0 bottom-0 top-14 z-40 bg-black/40 transition-opacity duration-300 ${
-          isOpen ? "opacity-100" : "pointer-events-none opacity-0"
-        }`}
-        onClick={onClose}
-      />
+      {!workspaceMode ? (
+        <button
+          type="button"
+          aria-label="Close projects sidebar"
+          tabIndex={isOpen ? 0 : -1}
+          className={`fixed inset-x-0 bottom-0 top-14 z-40 bg-black/40 transition-opacity duration-300 ${
+            isOpen ? "opacity-100" : "pointer-events-none opacity-0"
+          }`}
+          onClick={onClose}
+        />
+      ) : null}
       <aside
         aria-label="Projects"
         aria-hidden={!isOpen}
         inert={!isOpen}
-        className={`fixed bottom-4 left-4 top-[4.5rem] z-50 flex w-[min(20rem,calc(100vw-2rem))] flex-col rounded-2xl border border-border bg-popover text-popover-foreground shadow-2xl transition-transform duration-300 ease-out ${
-          isOpen ? "translate-x-0" : "-translate-x-[calc(100%+1rem)]"
-        }`}
+        className={
+          workspaceMode
+            ? `fixed bottom-0 left-0 top-14 z-30 flex w-72 flex-col border-r border-border bg-popover text-popover-foreground transition-transform duration-300 ease-out ${
+                isOpen ? "translate-x-0" : "-translate-x-full"
+              }`
+            : `fixed bottom-4 left-4 top-[4.5rem] z-50 flex w-[min(20rem,calc(100vw-2rem))] flex-col rounded-2xl border border-border bg-popover text-popover-foreground shadow-2xl transition-transform duration-300 ease-out ${
+                isOpen ? "translate-x-0" : "-translate-x-[calc(100%+1rem)]"
+              }`
+        }
       >
         <div className="flex h-14 shrink-0 items-center justify-between border-b border-border px-4">
           <h2 className="text-sm font-semibold">Projects</h2>
@@ -59,11 +70,11 @@ export function ProjectSidebar({ isOpen, onClose }: ProjectSidebarProps) {
             {ownedProjects.length ? (
               <ul className="w-full space-y-1">
                 {ownedProjects.map((project) => (
-                  <li key={project.id} className="flex items-center gap-2 rounded-xl px-2 py-2 hover:bg-muted/60">
-                    <div className="min-w-0 flex-1">
+                  <li key={project.id} className={`flex items-center gap-2 rounded-xl px-2 py-2 hover:bg-muted/60 ${currentRoomId === project.id ? "bg-muted ring-1 ring-border" : ""}`}>
+                    <Link href={`/editor/${project.id}`} className="min-w-0 flex-1">
                       <p className="truncate text-sm font-medium">{project.name}</p>
                       <p className="truncate text-xs text-muted-foreground">/{project.slug}</p>
-                    </div>
+                    </Link>
                     <Button type="button" variant="ghost" size="icon-sm" aria-label={`Rename ${project.name}`} onClick={() => openRenameDialog(project)}>
                       <Pencil className="h-4 w-4" />
                     </Button>
@@ -79,9 +90,11 @@ export function ProjectSidebar({ isOpen, onClose }: ProjectSidebarProps) {
             {sharedProjects.length ? (
               <ul className="w-full space-y-1">
                 {sharedProjects.map((project) => (
-                  <li key={project.id} className="rounded-xl px-2 py-2 hover:bg-muted/60">
-                    <p className="truncate text-sm font-medium">{project.name}</p>
-                    <p className="truncate text-xs text-muted-foreground">Shared with you</p>
+                  <li key={project.id} className={`rounded-xl px-2 py-2 hover:bg-muted/60 ${currentRoomId === project.id ? "bg-muted ring-1 ring-border" : ""}`}>
+                    <Link href={`/editor/${project.id}`}>
+                      <p className="truncate text-sm font-medium">{project.name}</p>
+                      <p className="truncate text-xs text-muted-foreground">Shared with you</p>
+                    </Link>
                   </li>
                 ))}
               </ul>
