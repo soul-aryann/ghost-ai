@@ -14,6 +14,13 @@
       "source": "clerk/skills",
       "sourceType": "github"
     },
+    "liveblocks-best-practices": {
+      "commit": "20eb227093c6279863472bf2381939c35ab4208b",
+      "computedHash": "e6093721ad87393526c9803f05ca93a591ee6f208347a48c45d90b806fdf7323",
+      "skillPath": "skills/liveblocks-best-practices/SKILL.md",
+      "source": "liveblocks/skills",
+      "sourceType": "github"
+    },
     "prisma-cli": {
       "commit": "76973cd0a86111a590b20fa3a2f7549b2eba0988",
       "computedHash": "410b5b91579a3a5c7588089c2ab6b0d92b85afe925cf0f3dff21ff527d815adf",

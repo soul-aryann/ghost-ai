@@ -51,11 +51,11 @@ export function WorkspaceShell({
         currentRoomId={roomId}
       />
       <main
-        className={`fixed bottom-0 top-14 flex bg-background transition-[left,right] ${
+        className={`fixed bottom-0 top-14 flex overflow-hidden bg-[#0a0a0a] transition-[left,right] ${
           isSidebarOpen ? "left-72" : "left-0"
         } ${isAiOpen ? "right-72" : "right-0"}`}
       >
-        <section className="relative flex min-w-0 flex-1 bg-neutral-950">
+        <section className="relative flex min-w-0 flex-1 overflow-hidden bg-[#0a0a0a]">
           {children}
         </section>
         {isAiOpen ? (

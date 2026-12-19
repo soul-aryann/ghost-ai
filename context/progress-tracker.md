@@ -4,11 +4,11 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Phase
 
-- Share dialog
+- Shape panel
 
 ## Current Goal
 
-- Add project sharing and collaborator management to the workspace.
+- Add a draggable bottom shape panel and create custom canvas nodes from dropped shapes.
 
 ## Completed
 
@@ -49,6 +49,11 @@ Update this file whenever the current phase, active feature, or implementation s
 - Added collaborator invite/remove API routes with server-side ownership checks.
 - Added Clerk Backend user enrichment for collaborator names and avatars.
 - Added project-link copy feedback and workspace navbar Share dialog integration.
+- Added typed Liveblocks presence and user metadata definitions, a cached node client, deterministic cursor-color mapping, and project-access-authenticated room authorization.
+- Added shared canvas types and replaced the workspace canvas placeholder with a Liveblocks RoomProvider/React Flow foundation.
+- Matched the React Flow MiniMap and dot background palette to the neutral canvas surface.
+- Added shared shape node types and sizes for the shape panel.
+- Added a bottom draggable shape toolbar, canvas drop handling, Liveblocks node creation, and a basic custom canvas node renderer.
 
 ## In Progress
 
@@ -87,3 +92,10 @@ Update this file whenever the current phase, active feature, or implementation s
 - Workspace shell changes passed targeted ESLint, `npx next typegen && npx tsc --noEmit`, and `npx next build --webpack`.
 - Share-dialog implementation is integrated with the workspace shell; API routes do not create a local user table.
 - Share-dialog targeted ESLint and `npx next typegen && npx tsc --noEmit` passed; `npm run build` passed.
+- Liveblocks setup passed `npx tsc --noEmit` and `npm run build`; the runtime auth route requires `LIVEBLOCKS_SECRET_KEY` to be configured.
+- Base canvas implementation passed `npx tsc --noEmit`.
+- The MiniMap/background palette adjustment passed `npx tsc --noEmit` and `npm run build`.
+- Shape panel implementation passed `npx tsc --noEmit` and `npm run build`.
+- Fixed canvas shape drops so the custom node renderer preserves and visibly renders the dragged shape instead of defaulting every node to a rectangle.
+- Wired drag-over/drop directly on React Flow, aligned canvas/container backgrounds, removed canvas card styling, and increased dotted-background visibility.
+- Canvas issue fixes passed `npx tsc --noEmit` and `npm run build`.

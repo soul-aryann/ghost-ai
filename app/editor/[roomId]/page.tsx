@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 
 import { AccessDenied } from "@/components/editor/access-denied";
+import { EditorCanvas } from "@/components/editor/editor-canvas";
 import { WorkspaceShell } from "@/components/editor/workspace-shell";
 import {
   getCurrentClerkIdentity,
@@ -50,11 +51,7 @@ async function WorkspaceContent({ params }: WorkspacePageProps) {
       sharedProjects={sharedProjects}
       isOwner={project.ownerId === identity.userId}
     >
-      <div className="flex h-full w-full items-center justify-center">
-        <p className="text-sm text-neutral-400">
-          Canvas workspace for {project.name}
-        </p>
-      </div>
+      <EditorCanvas roomId={roomId} />
     </WorkspaceShell>
   );
 }
