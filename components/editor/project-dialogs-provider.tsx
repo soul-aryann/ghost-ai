@@ -12,9 +12,10 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
-import { useProjectDialogs, type ProjectDialogsState } from "@/components/editor/use-project-dialogs"
+import type { EditorProject as ServerProject } from "@/lib/project-data"
+import { useProjectActions, type ProjectActionsState } from "@/hooks/use-project-actions"
 
-const ProjectDialogsContext = createContext<ProjectDialogsState | null>(null)
+const ProjectDialogsContext = createContext<ProjectActionsState | null>(null)
 
 export function useProjectDialogsContext() {
   const context = useContext(ProjectDialogsContext)
@@ -22,8 +23,8 @@ export function useProjectDialogsContext() {
   return context
 }
 
-function ProjectDialogHost({ state }: { state: ProjectDialogsState }) {
-  const { dialog, projectName, setProjectName, targetProject, slugPreview, isLoading, closeDialog, submitDialog } = state
+function ProjectDialogHost({ state }: { state: ProjectActionsState }) {
+  const { dialog, projectName, setProjectName, targetProject, roomId, isLoading, closeDialog, submitDialog } = state
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -42,7 +43,7 @@ function ProjectDialogHost({ state }: { state: ProjectDialogsState }) {
             <div className="space-y-3">
               <label htmlFor="create-project-name" className="text-sm font-medium">Project name</label>
               <Input id="create-project-name" autoFocus value={projectName} onChange={(event) => setProjectName(event.target.value)} placeholder="e.g. Payments Platform" required />
-              <p className="text-sm text-muted-foreground">Slug preview: <span className="font-mono text-foreground">{slugPreview || "project-name"}</span></p>
+              <p className="text-sm text-muted-foreground">Room ID preview: <span className="font-mono text-foreground">{roomId || "project-name-xxxxxx"}</span></p>
             </div>
             <DialogFooter>
               <Button type="button" variant="outline" onClick={closeDialog} disabled={isLoading}>Cancel</Button>
@@ -85,8 +86,18 @@ function ProjectDialogHost({ state }: { state: ProjectDialogsState }) {
   )
 }
 
-export function ProjectDialogsProvider({ children }: { children: ReactNode }) {
-  const state = useProjectDialogs()
+interface ProjectDialogsProviderProps {
+  children: ReactNode
+  ownedProjects: ServerProject[]
+  sharedProjects: ServerProject[]
+}
+
+export function ProjectDialogsProvider({
+  children,
+  ownedProjects,
+  sharedProjects,
+}: ProjectDialogsProviderProps) {
+  const state = useProjectActions(ownedProjects, sharedProjects)
   return (
     <ProjectDialogsContext.Provider value={state}>
       {children}

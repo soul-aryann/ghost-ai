@@ -36,6 +36,7 @@
 - Only authenticated users can access protected routes.
 - Only the owner or a collaborator can mutate project resources.
 - Liveblocks room tokens are issued only after verifying project membership.
+- A project's database ID is also its Liveblocks room ID. The create flow supplies a unique slug-based ID; Prisma's existing CUID default remains available when an ID is not supplied.
 
 ## Starter System Designs
 
