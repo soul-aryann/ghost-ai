@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import Link from "next/link";
 
 interface AuthPageProps {
   children: ReactNode;
@@ -17,12 +18,12 @@ export function AuthPage({ children, mode }: AuthPageProps) {
   return (
     <main className="grid min-h-svh bg-base text-copy-primary lg:grid-cols-2">
       <section className="hidden min-h-svh flex-col justify-between border-r border-surface-border bg-surface px-12 py-10 lg:flex xl:px-20">
-        <a href="/" className="inline-flex w-fit items-center gap-3" aria-label="Ghost AI home">
+        <Link href="/" className="inline-flex w-fit items-center gap-3" aria-label="Ghost AI home">
           <span className="flex size-9 items-center justify-center rounded-xl bg-brand text-sm font-semibold text-background">
             G
           </span>
           <span className="text-base font-semibold tracking-tight">Ghost AI</span>
-        </a>
+        </Link>
 
         <div className="max-w-xl space-y-8 py-12">
           <div className="space-y-4">

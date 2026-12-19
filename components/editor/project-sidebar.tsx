@@ -1,7 +1,8 @@
 "use client"
 
-import { Plus, X } from "lucide-react"
+import { Pencil, Plus, Trash2, X } from "lucide-react"
 
+import { useProjectDialogsContext } from "@/components/editor/project-dialogs-provider"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 
@@ -19,13 +20,17 @@ function EmptyProjectsState() {
 }
 
 export function ProjectSidebar({ isOpen, onClose }: ProjectSidebarProps) {
+  const { projects, openCreateDialog, openRenameDialog, openDeleteDialog } = useProjectDialogsContext()
+  const ownedProjects = projects.filter((project) => project.access === "owned")
+  const sharedProjects = projects.filter((project) => project.access === "shared")
+
   return (
     <>
       <button
         type="button"
         aria-label="Close projects sidebar"
         tabIndex={isOpen ? 0 : -1}
-        className={`fixed inset-14 z-40 bg-black/40 transition-opacity duration-300 ${
+        className={`fixed inset-x-0 bottom-0 top-14 z-40 bg-black/40 transition-opacity duration-300 ${
           isOpen ? "opacity-100" : "pointer-events-none opacity-0"
         }`}
         onClick={onClose}
@@ -51,15 +56,41 @@ export function ProjectSidebar({ isOpen, onClose }: ProjectSidebarProps) {
             <TabsTrigger value="shared">Shared</TabsTrigger>
           </TabsList>
           <TabsContent value="my-projects" className="flex min-h-0 flex-1">
-            <EmptyProjectsState />
+            {ownedProjects.length ? (
+              <ul className="w-full space-y-1">
+                {ownedProjects.map((project) => (
+                  <li key={project.id} className="flex items-center gap-2 rounded-xl px-2 py-2 hover:bg-muted/60">
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium">{project.name}</p>
+                      <p className="truncate text-xs text-muted-foreground">/{project.slug}</p>
+                    </div>
+                    <Button type="button" variant="ghost" size="icon-sm" aria-label={`Rename ${project.name}`} onClick={() => openRenameDialog(project)}>
+                      <Pencil className="h-4 w-4" />
+                    </Button>
+                    <Button type="button" variant="ghost" size="icon-sm" aria-label={`Delete ${project.name}`} onClick={() => openDeleteDialog(project)}>
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            ) : <EmptyProjectsState />}
           </TabsContent>
           <TabsContent value="shared" className="flex min-h-0 flex-1">
-            <EmptyProjectsState />
+            {sharedProjects.length ? (
+              <ul className="w-full space-y-1">
+                {sharedProjects.map((project) => (
+                  <li key={project.id} className="rounded-xl px-2 py-2 hover:bg-muted/60">
+                    <p className="truncate text-sm font-medium">{project.name}</p>
+                    <p className="truncate text-xs text-muted-foreground">Shared with you</p>
+                  </li>
+                ))}
+              </ul>
+            ) : <EmptyProjectsState />}
           </TabsContent>
         </Tabs>
 
         <div className="shrink-0 border-t border-border p-4">
-          <Button type="button" className="w-full">
+          <Button type="button" className="w-full" onClick={openCreateDialog}>
             <Plus className="h-4 w-4" />
             New Project
           </Button>
