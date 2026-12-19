@@ -4,11 +4,11 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Phase
 
-- Editor feature follow-up
+- Prisma data foundation
 
 ## Current Goal
 
-- Continue the remaining editor feature units; the project dialog unit is complete.
+- Add project persistence models, Prisma client setup, and the first database migration.
 
 ## Completed
 
@@ -30,10 +30,14 @@ Update this file whenever the current phase, active feature, or implementation s
 - Added a dedicated project dialog hook for mock project data, dialog/form state, loading state, slug previews, and local create/rename/delete updates.
 - Added Create Project, Rename Project, and Delete Project dialogs; rename pre-fills and focuses the name input, and Enter submits the form.
 - Added rename and delete actions to owned sidebar projects, kept shared projects action-free, wired the sidebar create action, and ensured the mobile backdrop closes the sidebar.
+- Added the Project and ProjectCollaborator Prisma models with the specified fields, constraints, indexes, and cascade relation.
+- Added a Prisma client singleton that selects Accelerate for `prisma+postgres://` URLs and the PostgreSQL adapter for direct database URLs.
+- Formatted and validated the schema and generated Prisma Client 7.10.1.
+- Created and applied the initial PostgreSQL migration.
 
 ## In Progress
 
-- End-to-end logout verification is pending because the browser access host is unavailable; local route checks pass.
+- `npm run build` still panics in Turbopack while creating a CSS worker and binding a port; the webpack production build passes.
 
 ## Next Up
 
@@ -62,3 +66,4 @@ Update this file whenever the current phase, active feature, or implementation s
 - The reported Clerk `invalidateCacheAction()` request is an internal cache-cookie invalidation action with a successful `200` response, not evidence of a logout failure. The route redirect issue discovered during verification was fixed; logout UI behavior remains unverified without a browser session.
 - Project creation, rename, and deletion currently update only in-memory mock data; no API calls or persistence were added, as required by the project dialog spec.
 - `npx tsc --noEmit` passed. `npm run lint` passed with no errors; it reports four existing unused-variable warnings in the repository's modernize hook. Replaced the auth page's root `<a>` with Next.js `<Link>` to clear its existing lint error.
+- `npx prisma validate`, `npx prisma generate`, and `npx prisma migrate dev --name init_projects` passed. The first sandboxed migration attempt failed with an empty schema-engine error; retrying with network access applied migration `20261219141428_init_projects`. `npm run build` fetched Geist after network access was enabled but then hit a Turbopack worker spawn/bind panic; `npx next build --webpack` passed, including TypeScript and page generation.
