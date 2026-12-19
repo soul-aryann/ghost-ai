@@ -4,11 +4,11 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Phase
 
-- Authentication route follow-up
+- Editor feature follow-up
 
 ## Current Goal
 
-- Complete signed-in logout verification and continue the remaining editor feature units.
+- Continue the remaining editor feature units; the project dialog unit is complete.
 
 ## Completed
 
@@ -26,6 +26,10 @@ Update this file whenever the current phase, active feature, or implementation s
 - Let `/` reach its session-aware page redirect and set the configured local sign-in URL as the proxy's unauthenticated redirect target for protected routes.
 - Redirected `/` to `/editor` for signed-in users and `/sign-in` otherwise.
 - Added the editor route and placed Clerk's default `UserButton` in the editor navbar.
+- Added the `/editor` home empty state and connected its New Project button to the Create Project dialog.
+- Added a dedicated project dialog hook for mock project data, dialog/form state, loading state, slug previews, and local create/rename/delete updates.
+- Added Create Project, Rename Project, and Delete Project dialogs; rename pre-fills and focuses the name input, and Enter submits the form.
+- Added rename and delete actions to owned sidebar projects, kept shared projects action-free, wired the sidebar create action, and ensured the mobile backdrop closes the sidebar.
 
 ## In Progress
 
@@ -56,3 +60,5 @@ Update this file whenever the current phase, active feature, or implementation s
 - `npx tsc --noEmit` passed after the Clerk auth changes.
 - `npm run build` could not complete in this environment: the sandboxed run could not fetch Google Fonts; the network-enabled retry passed font loading but Turbopack panicked while spawning/binding its CSS worker and left the build process active. A webpack retry reported the existing build process was still active.
 - The reported Clerk `invalidateCacheAction()` request is an internal cache-cookie invalidation action with a successful `200` response, not evidence of a logout failure. The route redirect issue discovered during verification was fixed; logout UI behavior remains unverified without a browser session.
+- Project creation, rename, and deletion currently update only in-memory mock data; no API calls or persistence were added, as required by the project dialog spec.
+- `npx tsc --noEmit` passed. `npm run lint` passed with no errors; it reports four existing unused-variable warnings in the repository's modernize hook. Replaced the auth page's root `<a>` with Next.js `<Link>` to clear its existing lint error.
