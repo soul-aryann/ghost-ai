@@ -4,11 +4,11 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Phase
 
-- Editor home project wiring
+- Share dialog
 
 ## Current Goal
 
-- Load real owned/shared projects and connect editor project dialogs to the API.
+- Add project sharing and collaborator management to the workspace.
 
 ## Completed
 
@@ -40,6 +40,15 @@ Update this file whenever the current phase, active feature, or implementation s
 - Replaced mock project dialog mutations with API-backed create, rename, and delete actions.
 - Added room-ID project previews and aligned created project IDs with `/editor/[id]` workspace room IDs.
 - Verified `npx tsc --noEmit` and `npm run build` pass for the editor home project wiring.
+- Added an access helper for Clerk identity and owner/collaborator project checks.
+- Added the workspace access-denied state for missing and unauthorized projects.
+- Added the `/editor/[roomId]` server component and workspace layout shell.
+- Added project-name and share/AI workspace navbar actions, existing project sidebar integration, and canvas/AI placeholders.
+- Added current-room highlighting in the workspace project sidebar.
+- Added owner/collaborator share-dialog access with collaborator listing.
+- Added collaborator invite/remove API routes with server-side ownership checks.
+- Added Clerk Backend user enrichment for collaborator names and avatars.
+- Added project-link copy feedback and workspace navbar Share dialog integration.
 
 ## In Progress
 
@@ -47,7 +56,7 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Next Up
 
-- Continue with the next feature unit.
+- Canvas and AI collaboration features.
 
 ## Open Questions
 
@@ -74,3 +83,7 @@ Update this file whenever the current phase, active feature, or implementation s
 - `npx tsc --noEmit` passed. `npm run lint` passed with no errors; it reports four existing unused-variable warnings in the repository's modernize hook. Replaced the auth page's root `<a>` with Next.js `<Link>` to clear its existing lint error.
 - `npx prisma validate`, `npx prisma generate`, and `npx prisma migrate dev --name init_projects` passed. The first sandboxed migration attempt failed with an empty schema-engine error; retrying with network access applied migration `20261219141428_init_projects`. `npm run build` fetched Geist after network access was enabled but then hit a Turbopack worker spawn/bind panic; `npx next build --webpack` passed, including TypeScript and page generation.
 - The webpack production build passed with both project API routes included, and `npx tsc --noEmit` passed. The default `npm run build` again hit the known Turbopack worker spawn/bind panic. `npm run lint` reports existing errors in `.agents/skills` sources and warnings elsewhere; no project API route errors were reported.
+- Workspace shell implementation is scoped to `/editor/[roomId]`; canvas and sharing behavior remain placeholders.
+- Workspace shell changes passed targeted ESLint, `npx next typegen && npx tsc --noEmit`, and `npx next build --webpack`.
+- Share-dialog implementation is integrated with the workspace shell; API routes do not create a local user table.
+- Share-dialog targeted ESLint and `npx next typegen && npx tsc --noEmit` passed; `npm run build` passed.
