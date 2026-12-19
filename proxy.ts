@@ -14,9 +14,11 @@ export default clerkMiddleware(async (auth, request) => {
     matchesRoute(pathname, signInUrl, request.nextUrl.origin) ||
     matchesRoute(pathname, signUpUrl, request.nextUrl.origin);
   const isHomeRoute = pathname === "/";
+  const isApiRoute = pathname.startsWith("/api/");
 
   // The home page handles its own session check and redirects locally.
-  if (!isPublic && !isHomeRoute) {
+  // API handlers return JSON 401 responses from their own auth checks.
+  if (!isPublic && !isHomeRoute && !isApiRoute) {
     // Clerk needs an absolute URL for middleware redirects; resolve the app route here.
     await auth.protect({
       unauthenticatedUrl: new URL(signInUrl, request.url).toString(),

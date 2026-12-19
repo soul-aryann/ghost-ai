@@ -45,3 +45,5 @@ next-env.d.ts
 
 # Local working issue notes
 /context/feature-specs/current-issue.md
+
+/app/generated/prisma

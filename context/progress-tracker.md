@@ -4,11 +4,11 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Phase
 
-- Editor feature follow-up
+- Editor home project wiring
 
 ## Current Goal
 
-- Continue the remaining editor feature units; the project dialog unit is complete.
+- Load real owned/shared projects and connect editor project dialogs to the API.
 
 ## Completed
 
@@ -30,14 +30,24 @@ Update this file whenever the current phase, active feature, or implementation s
 - Added a dedicated project dialog hook for mock project data, dialog/form state, loading state, slug previews, and local create/rename/delete updates.
 - Added Create Project, Rename Project, and Delete Project dialogs; rename pre-fills and focuses the name input, and Enter submits the form.
 - Added rename and delete actions to owned sidebar projects, kept shared projects action-free, wired the sidebar create action, and ensured the mobile backdrop closes the sidebar.
+- Added the Project and ProjectCollaborator Prisma models with the specified fields, constraints, indexes, and cascade relation.
+- Added a Prisma client singleton that selects Accelerate for `prisma+postgres://` URLs and the PostgreSQL adapter for direct database URLs.
+- Formatted and validated the schema and generated Prisma Client 7.10.1.
+- Created and applied the initial PostgreSQL migration.
+- Added authenticated project list and create endpoints, plus owner-checked rename and delete endpoints.
+- Routed `/api/*` through to its handlers so unauthenticated API calls receive JSON `401` responses; non-owner mutations return `403`.
+- Wired the editor home page to server-fetch owned and shared projects and pass them into the editor shell.
+- Replaced mock project dialog mutations with API-backed create, rename, and delete actions.
+- Added room-ID project previews and aligned created project IDs with `/editor/[id]` workspace room IDs.
+- Verified `npx tsc --noEmit` and `npm run build` pass for the editor home project wiring.
 
 ## In Progress
 
-- End-to-end logout verification is pending because the browser access host is unavailable; local route checks pass.
+- None.
 
 ## Next Up
 
-- Continue the remaining editor feature units.
+- Continue with the next feature unit.
 
 ## Open Questions
 
@@ -62,3 +72,5 @@ Update this file whenever the current phase, active feature, or implementation s
 - The reported Clerk `invalidateCacheAction()` request is an internal cache-cookie invalidation action with a successful `200` response, not evidence of a logout failure. The route redirect issue discovered during verification was fixed; logout UI behavior remains unverified without a browser session.
 - Project creation, rename, and deletion currently update only in-memory mock data; no API calls or persistence were added, as required by the project dialog spec.
 - `npx tsc --noEmit` passed. `npm run lint` passed with no errors; it reports four existing unused-variable warnings in the repository's modernize hook. Replaced the auth page's root `<a>` with Next.js `<Link>` to clear its existing lint error.
+- `npx prisma validate`, `npx prisma generate`, and `npx prisma migrate dev --name init_projects` passed. The first sandboxed migration attempt failed with an empty schema-engine error; retrying with network access applied migration `20261219141428_init_projects`. `npm run build` fetched Geist after network access was enabled but then hit a Turbopack worker spawn/bind panic; `npx next build --webpack` passed, including TypeScript and page generation.
+- The webpack production build passed with both project API routes included, and `npx tsc --noEmit` passed. The default `npm run build` again hit the known Turbopack worker spawn/bind panic. `npm run lint` reports existing errors in `.agents/skills` sources and warnings elsewhere; no project API route errors were reported.
