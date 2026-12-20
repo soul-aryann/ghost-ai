@@ -209,7 +209,3 @@ Contributions are welcome.
    ```
 3. Make and test your changes.
 4. Open a pull request with a clear summary and screenshots for UI updates.
-
-## License
-
-License information has not yet been added to this repository. Please confirm the intended license before distributing or publishing the project.
