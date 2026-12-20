@@ -4,11 +4,11 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Phase
 
-- Shape panel
+- Canvas ergonomics
 
 ## Current Goal
 
-- Add a draggable bottom shape panel and create custom canvas nodes from dropped shapes.
+- Add floating canvas zoom/history controls and matching keyboard shortcuts.
 
 ## Completed
 
@@ -54,6 +54,10 @@ Update this file whenever the current phase, active feature, or implementation s
 - Matched the React Flow MiniMap and dot background palette to the neutral canvas surface.
 - Added shared shape node types and sizes for the shape panel.
 - Added a bottom draggable shape toolbar, canvas drop handling, Liveblocks node creation, and a basic custom canvas node renderer.
+- Added proper CSS/SVG rendering for all canvas shape variants and shape drag previews.
+- Added a selected-node floating predefined color toolbar, with collaborative node background/text color updates.
+- Added all-side node connection handles, custom canvas edge rendering with arrows and hover/selection states, wider edge hit areas, and inline collaborative edge-label editing.
+- Implemented canvas ergonomics controls for animated zoom/fit actions, Liveblocks undo/redo, keyboard shortcuts, editable-field shortcut filtering, and removed the MiniMap.
 
 ## In Progress
 
@@ -99,3 +103,6 @@ Update this file whenever the current phase, active feature, or implementation s
 - Fixed canvas shape drops so the custom node renderer preserves and visibly renders the dragged shape instead of defaulting every node to a rectangle.
 - Wired drag-over/drop directly on React Flow, aligned canvas/container backgrounds, removed canvas card styling, and increased dotted-background visibility.
 - Canvas issue fixes passed `npx tsc --noEmit` and `npm run build`.
+- Node shape rendering and drag-preview implementation passed `npx tsc --noEmit` and `npm run build`.
+- Edge behavior implementation passed `npx tsc --noEmit` and `npm run build`.
+- Canvas ergonomics implementation uses the React Flow instance for viewport actions and Liveblocks history hooks for undo/redo.
