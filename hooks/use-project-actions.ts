@@ -1,9 +1,16 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { usePathname, useRouter } from "next/navigation"
 
 import type { EditorProject as ServerProject } from "@/lib/project-data"
+
+const PROJECT_EVENTS_CHANNEL = "ghost-ai-project-events"
+
+interface ProjectDeletedEvent {
+  type: "project-deleted"
+  projectId: string
+}
 
 export type ProjectAccess = "owned" | "shared"
 
@@ -51,6 +58,20 @@ export function useProjectActions(
   const [targetProjectId, setTargetProjectId] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
   const [roomSuffix, setRoomSuffix] = useState(shortUniqueSuffix)
+
+  useEffect(() => {
+    if (typeof BroadcastChannel === "undefined") return
+
+    const channel = new BroadcastChannel(PROJECT_EVENTS_CHANNEL)
+    channel.onmessage = (event: MessageEvent<ProjectDeletedEvent>) => {
+      if (event.data?.type !== "project-deleted") return
+      setProjects((current) =>
+        current.filter((project) => project.id !== event.data.projectId),
+      )
+    }
+
+    return () => channel.close()
+  }, [])
 
   const targetProject = useMemo(
     () => projects.find((project) => project.id === targetProjectId) ?? null,
@@ -140,6 +161,14 @@ export function useProjectActions(
         setProjects((current) =>
           current.filter((project) => project.id !== targetProjectId),
         )
+        if (typeof BroadcastChannel !== "undefined") {
+          const channel = new BroadcastChannel(PROJECT_EVENTS_CHANNEL)
+          channel.postMessage({
+            type: "project-deleted",
+            projectId: targetProjectId,
+          } satisfies ProjectDeletedEvent)
+          channel.close()
+        }
         setDialog(null)
         setTargetProjectId(null)
         if (pathname === `/editor/${targetProjectId}`) {

@@ -47,3 +47,5 @@ next-env.d.ts
 /context/feature-specs/current-issue.md
 
 /app/generated/prisma
+
+.trigger

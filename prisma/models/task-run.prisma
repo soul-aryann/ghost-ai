@@ -1,0 +1,9 @@
+model TaskRun {
+  runId     String   @id @unique
+  projectId String
+  userId    String
+  createdAt DateTime @default(now())
+
+  @@index([runId])
+  @@index([userId, projectId])
+}

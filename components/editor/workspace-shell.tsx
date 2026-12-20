@@ -1,13 +1,21 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
-import { PanelRightClose, PanelRightOpen } from "lucide-react";
+import {
+  cloneElement,
+  isValidElement,
+  useCallback,
+  useEffect,
+  useState,
+  type ReactNode,
+} from "react";
+import { useRouter } from "next/navigation";
 
+import { AiSidebar } from "@/components/editor/ai-sidebar";
 import { EditorNavbar } from "@/components/editor/editor-navbar";
 import { ProjectDialogsProvider } from "@/components/editor/project-dialogs-provider";
 import { ProjectSidebar } from "@/components/editor/project-sidebar";
 import { ShareDialog } from "@/components/editor/share-dialog";
-import { Button } from "@/components/ui/button";
+import type { CanvasSaveStatus } from "@/hooks/useCanvasAutosave";
 import type { EditorProject } from "@/lib/project-data";
 
 interface WorkspaceShellProps {
@@ -27,9 +35,46 @@ export function WorkspaceShell({
   sharedProjects,
   isOwner,
 }: WorkspaceShellProps) {
+  const router = useRouter();
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [isAiOpen, setIsAiOpen] = useState(false);
   const [isShareOpen, setIsShareOpen] = useState(false);
+  const [saveStatus, setSaveStatus] = useState<CanvasSaveStatus>("idle");
+  const [manualSave, setManualSave] = useState<(() => void) | undefined>();
+  const handleSaveStatusChange = useCallback((status: CanvasSaveStatus) => {
+    setSaveStatus(status);
+  }, []);
+  const handleSaveRequestChange = useCallback((save?: () => void) => {
+    setManualSave(() => save);
+  }, []);
+
+  useEffect(() => {
+    if (typeof BroadcastChannel === "undefined") return;
+
+    const channel = new BroadcastChannel("ghost-ai-project-events");
+    channel.onmessage = (
+      event: MessageEvent<{ type?: string; projectId?: string }>,
+    ) => {
+      if (
+        event.data?.type === "project-deleted" &&
+        event.data.projectId === roomId
+      ) {
+        router.replace("/editor");
+      }
+    };
+
+    return () => channel.close();
+  }, [roomId, router]);
+
+  const canvasChild = isValidElement<{
+    onSaveStatusChange?: (status: CanvasSaveStatus) => void;
+    onSaveRequestChange?: (save?: () => void) => void;
+  }>(children)
+    ? cloneElement(children, {
+        onSaveStatusChange: handleSaveStatusChange,
+        onSaveRequestChange: handleSaveRequestChange,
+      })
+    : children;
 
   return (
     <ProjectDialogsProvider
@@ -39,10 +84,16 @@ export function WorkspaceShell({
       <EditorNavbar
         isSidebarOpen={isSidebarOpen}
         onSidebarToggle={() => setIsSidebarOpen((open) => !open)}
+        isWorkspace
         projectName={projectName}
-        onAiToggle={() => setIsAiOpen((open) => !open)}
+        onAiToggle={() => {
+          if (!isAiOpen) setIsSidebarOpen(false);
+          setIsAiOpen((open) => !open);
+        }}
         isAiOpen={isAiOpen}
         onShare={() => setIsShareOpen(true)}
+        saveStatus={saveStatus}
+        onSave={manualSave}
       />
       <ProjectSidebar
         isOpen={isSidebarOpen}
@@ -51,37 +102,19 @@ export function WorkspaceShell({
         currentRoomId={roomId}
       />
       <main
-        className={`fixed bottom-0 top-14 flex overflow-hidden bg-[#0a0a0a] transition-[left,right] ${
+        className={`fixed bottom-0 top-14 flex overflow-hidden bg-[#0a0a0a] transition-[left] ${
           isSidebarOpen ? "left-72" : "left-0"
-        } ${isAiOpen ? "right-72" : "right-0"}`}
+        } right-0`}
       >
         <section className="relative flex min-w-0 flex-1 overflow-hidden bg-[#0a0a0a]">
-          {children}
+          {canvasChild}
         </section>
-        {isAiOpen ? (
-          <aside
-            aria-label="AI sidebar"
-            className="w-72 shrink-0 border-l border-border bg-popover"
-          >
-            <div className="flex h-14 items-center justify-between border-b border-border px-4">
-              <h2 className="text-sm font-semibold">AI</h2>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-sm"
-                aria-label="Close AI sidebar"
-                onClick={() => setIsAiOpen(false)}
-              >
-                {isAiOpen ? (
-                  <PanelRightClose className="h-4 w-4" />
-                ) : (
-                  <PanelRightOpen className="h-4 w-4" />
-                )}
-              </Button>
-            </div>
-          </aside>
-        ) : null}
       </main>
+      <AiSidebar
+        isOpen={isAiOpen}
+        onClose={() => setIsAiOpen(false)}
+        roomId={roomId}
+      />
       <ShareDialog
         open={isShareOpen}
         onOpenChange={setIsShareOpen}

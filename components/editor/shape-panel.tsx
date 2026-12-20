@@ -60,9 +60,15 @@ export function ShapePanel() {
             title={label}
             className="flex size-9 cursor-grab items-center justify-center rounded-full text-[#c0c0cc] transition-colors hover:bg-[#26262c] hover:text-[#f0f0f4] active:cursor-grabbing"
             onDragStart={(event) => {
+              const dragElementRect = event.currentTarget.getBoundingClientRect();
+              const dragOffset = {
+                x: event.clientX - dragElementRect.left,
+                y: event.clientY - dragElementRect.top,
+              };
               const payload = JSON.stringify({
                 shape,
                 size: SHAPE_SIZES[shape],
+                dragOffset,
               });
               event.dataTransfer.effectAllowed = "copy";
               event.dataTransfer.setData(SHAPE_DRAG_MIME, payload);
@@ -76,7 +82,7 @@ export function ShapePanel() {
               const dragImage = document.createElement("canvas");
               dragImage.width = 1;
               dragImage.height = 1;
-              event.dataTransfer.setDragImage(dragImage, 0, 0);
+              event.dataTransfer.setDragImage(dragImage, dragOffset.x, dragOffset.y);
             }}
             onDrag={(event) => {
               if (event.clientX === 0 && event.clientY === 0) {
