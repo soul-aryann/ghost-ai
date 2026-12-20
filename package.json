@@ -4,10 +4,11 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "prisma generate && next build",
+    "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "trigger:dev": "NODE_OPTIONS='--experimental-webstorage --localstorage-file=/tmp/ghost-ai-trigger-localstorage' npx trigger.dev@latest dev start"
+    "trigger:dev": "NODE_OPTIONS='--experimental-webstorage --localstorage-file=/tmp/ghost-ai-trigger-localstorage' npx trigger.dev@latest dev start",
+    "postinstall": "prisma generate"
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.146",
